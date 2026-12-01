@@ -314,8 +314,8 @@ void writeVorbisTags(TagLib::PropertyMap &oldProperties, const PropertyMultiMap 
 void writeAsfTags(TagLib::ASF::Tag *asfTags, const PropertyMultiMap &properties)
 {
     if (properties.contains(Property::Rating)) {
-        //map the rating values of WMP to Baloo rating
-        //0->0, 1->2, 4->25, 6->50, 8->75, 10->99
+        // map the rating values of WMP to the user rating
+        // 0->0, 1->2, 4->25, 6->50, 8->75, 10->99
         int rating = properties.value(Property::Rating).toInt();
         if (rating == 0) {
             rating = 0;

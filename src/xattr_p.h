@@ -48,7 +48,7 @@ static KFileMetaData::UserMetaData::Attribute _mapAttribute(QByteArrayView key)
     if (key == "xdg.tags") {
         return UserMetaData::Attribute::Tags;
     }
-    if (key == "baloo.rating") {
+    if (key == "xdg.rating" || key == "baloo.rating") {
         return UserMetaData::Attribute::Rating;
     }
     if (key == "xdg.comment") {
@@ -60,7 +60,7 @@ static KFileMetaData::UserMetaData::Attribute _mapAttribute(QByteArrayView key)
     if (key == "xdg.origin.email.subject") {
         return UserMetaData::Attribute::OriginEmailSubject;
     }
-    if (key == "xdg.origin.email.sender") {
+    if (key == "xdg.origin.email.from" || key == "xdg.origin.email.sender") {
         return UserMetaData::Attribute::OriginEmailSender;
     }
     if (key == "xdg.origin.email.message-id") {

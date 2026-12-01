@@ -33,6 +33,7 @@ private Q_SLOTS:
     void testDanglingSymlink();
     void testRemoveMetadata();
     void testMetadataFolder();
+    void testLegacyNames();
     void cleanupTestCase();
 
 private:
@@ -150,9 +151,11 @@ void UserMetaDataWriterTest::test()
     // Rating
     md.setRating(3);
     QCOMPARE(md.rating(), 3);
+    QCOMPARE(md.attribute(QStringLiteral("xdg.rating")), QStringLiteral("3"));
     QVERIFY(md.queryAttributes(UserMetaData::Attribute::All) & UserMetaData::Attribute::Rating);
     QVERIFY(md.queryAttributes(UserMetaData::Attribute::Rating) & UserMetaData::Attribute::Rating);
     md.setRating(0);
+    QVERIFY(!md.hasAttribute(QStringLiteral("xdg.rating")));
     QVERIFY(!md.hasAttribute(QStringLiteral("baloo.rating")));
     QVERIFY(!(md.queryAttributes(UserMetaData::Attribute::All) & UserMetaData::Attribute::Rating));
     QVERIFY(!(md.queryAttributes(UserMetaData::Attribute::Rating) & UserMetaData::Attribute::Rating));
@@ -178,7 +181,9 @@ void UserMetaDataWriterTest::test()
     // Origin e-mail sender
     md.setOriginEmailSender(QStringLiteral("Blue Bear"));
     QCOMPARE(md.originEmailSender(), QStringLiteral("Blue Bear"));
+    QCOMPARE(md.attribute(QStringLiteral("xdg.origin.email.from")), QStringLiteral("Blue Bear"));
     md.setOriginEmailSender(QString());
+    QVERIFY(!md.hasAttribute(QStringLiteral("xdg.origin.email.from")));
     QVERIFY(!md.hasAttribute(QStringLiteral("xdg.origin.email.sender")));
 
     // Origin e-mail message id
@@ -248,6 +253,36 @@ void UserMetaDataWriterTest::testMetadataFolder()
     QVERIFY(!md.hasAttribute(QStringLiteral("tag")));
 
     QVERIFY(QDir().rmdir(dirPath));
+}
+
+void UserMetaDataWriterTest::testLegacyNames()
+{
+    KFileMetaData::UserMetaData md(testOutputPath(TEST_FILENAME));
+    QVERIFY(md.isSupported());
+
+    // Values stored under the old names are still read and reported.
+    QCOMPARE(md.setAttribute(QStringLiteral("baloo.rating"), QStringLiteral("6")), UserMetaData::NoError);
+    QCOMPARE(md.setAttribute(QStringLiteral("xdg.origin.email.sender"), QStringLiteral("Old Bear")), UserMetaData::NoError);
+    QCOMPARE(md.rating(), 6);
+    QCOMPARE(md.originEmailSender(), QStringLiteral("Old Bear"));
+    QVERIFY(md.queryAttributes(UserMetaData::Attribute::Rating) & UserMetaData::Attribute::Rating);
+    QVERIFY(md.queryAttributes(UserMetaData::Attribute::OriginEmailSender) & UserMetaData::Attribute::OriginEmailSender);
+
+    // Writing moves the value to the xdg name.
+    QCOMPARE(md.setRating(8), UserMetaData::NoError);
+    QCOMPARE(md.setOriginEmailSender(QStringLiteral("New Bear")), UserMetaData::NoError);
+    QCOMPARE(md.attribute(QStringLiteral("xdg.rating")), QStringLiteral("8"));
+    QCOMPARE(md.attribute(QStringLiteral("xdg.origin.email.from")), QStringLiteral("New Bear"));
+    QVERIFY(!md.hasAttribute(QStringLiteral("baloo.rating")));
+    QVERIFY(!md.hasAttribute(QStringLiteral("xdg.origin.email.sender")));
+
+    // Clearing a value that exists only under the old name removes it.
+    QCOMPARE(md.setRating(0), UserMetaData::NoError);
+    QCOMPARE(md.setAttribute(QStringLiteral("baloo.rating"), QStringLiteral("2")), UserMetaData::NoError);
+    QCOMPARE(md.setRating(0), UserMetaData::NoError);
+    QVERIFY(!md.hasAttribute(QStringLiteral("baloo.rating")));
+    QCOMPARE(md.rating(), 0);
+    QCOMPARE(md.setOriginEmailSender(QString()), UserMetaData::NoError);
 }
 
 void UserMetaDataWriterTest::cleanupTestCase()
