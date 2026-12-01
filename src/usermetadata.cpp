@@ -16,6 +16,23 @@ public:
     QString filePath;
 };
 
+// Rating and e-mail sender used other names before following the freedesktop.org xdg names:
+// read them as a fallback, and remove them whenever the value is written.
+static QString migratedAttribute(const UserMetaData& md, const QString& key, const QString& legacyKey)
+{
+    const QString value = md.attribute(key);
+    return value.isEmpty() ? md.attribute(legacyKey) : value;
+}
+
+static UserMetaData::Error setMigratedAttribute(UserMetaData& md, const QString& key, const QString& legacyKey, const QString& value)
+{
+    UserMetaData::Error error = md.setAttribute(key, value);
+    if (error == UserMetaData::NoError && k_hasAttribute(md.filePath(), legacyKey)) {
+        error = md.setAttribute(legacyKey, QString());
+    }
+    return error;
+}
+
 UserMetaData::UserMetaData(const QString& filePath)
     : d(new UserMetaDataPrivate)
 {
@@ -55,12 +72,12 @@ QStringList UserMetaData::tags() const
 
 int UserMetaData::rating() const
 {
-    return attribute(QStringLiteral("baloo.rating")).toInt();
+    return migratedAttribute(*this, QStringLiteral("xdg.rating"), QStringLiteral("baloo.rating")).toInt();
 }
 
 UserMetaData::Error UserMetaData::setRating(int rating)
 {
-    return setAttribute(QStringLiteral("baloo.rating"), rating ? QString::number(rating) : QString());
+    return setMigratedAttribute(*this, QStringLiteral("xdg.rating"), QStringLiteral("baloo.rating"), rating ? QString::number(rating) : QString());
 }
 
 QString UserMetaData::userComment() const
@@ -95,12 +112,12 @@ UserMetaData::Error UserMetaData::setOriginEmailSubject(const QString &originEma
 
 QString UserMetaData::originEmailSender() const
 {
-    return attribute(QStringLiteral("xdg.origin.email.sender"));
+    return migratedAttribute(*this, QStringLiteral("xdg.origin.email.from"), QStringLiteral("xdg.origin.email.sender"));
 }
 
 UserMetaData::Error UserMetaData::setOriginEmailSender(const QString &originEmailSender)
 {
-    return setAttribute(QStringLiteral("xdg.origin.email.sender"), originEmailSender);
+    return setMigratedAttribute(*this, QStringLiteral("xdg.origin.email.from"), QStringLiteral("xdg.origin.email.sender"), originEmailSender);
 }
 
 QString UserMetaData::originEmailMessageId() const

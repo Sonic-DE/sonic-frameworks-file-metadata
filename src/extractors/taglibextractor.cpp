@@ -128,7 +128,7 @@ void readGenericProperties(const TagLib::PropertyMap &savedProperties, Extractio
         /*
          * There is no standard regarding ratings. Mimic MediaMonkey's behavior
          * with a range of 0 to 100 (stored in steps of 10) and make it compatible
-         * with baloo rating with a range from 0 to 10
+         * with the user rating with a range from 0 to 10
          */
         result->add(Property::Rating, savedProperties["RATING"].toString().toInt() / 10);
     }
@@ -287,7 +287,7 @@ void extractId3Tags(TagLib::ID3v2::Tag* Id3Tags, ExtractionResult* result)
      * Rating.
      * There is no standard regarding ratings. Most of the implementations match
      * a 5 stars rating to a range of 0-255 for MP3.
-     * Map it to baloo rating with a range of 0 - 10.
+     * Map it to the user rating with a range of 0 - 10.
      */
     lstID3v2 = Id3Tags->frameListMap()["POPM"];
     if (!lstID3v2.isEmpty()) {
@@ -417,7 +417,7 @@ void extractMp4Tags(TagLib::MP4::Tag* mp4Tags, ExtractionResult* result)
     /*
      * There is no standard regarding ratings. Mimic MediaMonkey's behavior
      * with a range of 0 to 100 (stored in steps of 10) and make it compatible
-     * with baloo rating with a range from 0 to 10.
+     * with the user rating with a range from 0 to 10.
      */
     if (ratingItem.isValid()) {
         result->add(Property::Rating, ratingItem.toStringList().toString().toInt() / 10);
@@ -478,7 +478,7 @@ void extractAsfTags(TagLib::ASF::Tag* asfTags, ExtractionResult* result)
     if (!lstASF.isEmpty()) {
         int rating = lstASF.front().toString().toInt();
         /*
-         * Map the rating values of WMP to Baloo rating.
+         * Map the rating values of WMP to the user rating.
          * 0->0, 1->2, 25->4, 50->6, 75->8, 99->10
          */
         if (rating == 0) {
