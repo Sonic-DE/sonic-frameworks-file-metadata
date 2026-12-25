@@ -7,9 +7,9 @@
 */
 
 #include "externalextractor.h"
-#include "kfilemetadata_debug.h"
 #include "propertyinfo.h"
 #include "typeinfo.h"
+#include <Sonic/Logging/Log>
 
 #include <QDir>
 #include <QProcess>
@@ -48,13 +48,13 @@ ExternalExtractor::ExternalExtractor(const QString& pluginPath)
 
     QFile manifest(pluginDir.filePath(QStringLiteral("manifest.json")));
     if (!manifest.open(QIODevice::ReadOnly)) {
-        qCDebug(KFILEMETADATA_LOG) << pluginPath << "does not seem to contain a valid plugin";
+        sonicDebug() << pluginPath << "does not seem to contain a valid plugin";
         return;
     }
 
     QJsonDocument manifestDoc = QJsonDocument::fromJson(manifest.readAll());
     if (!manifestDoc.isObject()) {
-        qCDebug(KFILEMETADATA_LOG) << "Manifest does not seem to be a valid JSON Object";
+        sonicDebug() << "Manifest does not seem to be a valid JSON Object";
         return;
     }
 
@@ -97,8 +97,8 @@ void ExternalExtractor::extract(ExtractionResult* result)
     extractorProcess.start(d->mainPath, QStringList(), QIODevice::ReadWrite);
     bool started = extractorProcess.waitForStarted();
     if (!started) {
-        qCWarning(KFILEMETADATA_LOG) << "External extractor" << d->mainPath
-            << "failed to start:" << extractorProcess.errorString();
+        sonicWarning() << "External extractor" << d->mainPath
+                       << "failed to start:" << extractorProcess.errorString();
         return;
     }
 
@@ -110,8 +110,8 @@ void ExternalExtractor::extract(ExtractionResult* result)
     errorOutput = extractorProcess.readAllStandardError();
 
     if (extractorProcess.exitStatus()) {
-        qCWarning(KFILEMETADATA_LOG) << "External extractor" << d->mainPath
-            << "failed to index" << result->inputUrl() << "-" << errorOutput;
+        sonicWarning() << "External extractor" << d->mainPath
+                       << "failed to index" << result->inputUrl() << "-" << errorOutput;
         return;
     }
 
@@ -148,7 +148,7 @@ void ExternalExtractor::extract(ExtractionResult* result)
     }
 
     if (rootObject[QStringLiteral("status")].toString() != QStringLiteral("OK")) {
-        qCDebug(KFILEMETADATA_LOG) << rootObject[QStringLiteral("error")].toString();
+        sonicDebug() << rootObject[QStringLiteral("error")].toString();
     }
 }
 

@@ -6,12 +6,13 @@
 
 #include <QBuffer>
 #include <QCommandLineParser>
-#include <QDebug>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QImageReader>
 #include <QMimeDatabase>
 #include <QTextStream>
+
+#include <Sonic/Logging/Logging>
 
 #include "extractor.h"
 #include "extractorcollection.h"
@@ -19,8 +20,12 @@
 #include "simpleextractionresult.h"
 #include "typeinfo.h"
 
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.filemetadata.dump")
+
 int main(int argc, char** argv)
 {
+    // A command-line tool: its errors also go to stderr.
+    Sonic::Logging::install({.mirrorToStderr = true});
     QGuiApplication app(argc, argv);
 
     QCommandLineParser parser;
@@ -29,7 +34,7 @@ int main(int argc, char** argv)
     parser.process(app);
 
     if (parser.positionalArguments().size() != 1) {
-        qDebug() << "Exactly one argument is accepted";
+        sonicWarning() << "Exactly one argument is accepted";
         parser.showHelp(1);
     }
     bool extractFulltext = parser.isSet(QStringLiteral("fulltext"));
@@ -43,12 +48,12 @@ int main(int argc, char** argv)
     QString url = fi.absoluteFilePath();
 
     if (!fi.exists()) {
-        qDebug() << "File" << url << "not found";
+        sonicWarning() << "File" << url << "not found";
         return 1;
     }
 
     if (!fi.isFile() || !fi.isReadable()) {
-        qDebug() << "File" << url << "is not a readable file";
+        sonicWarning() << "File" << url << "is not a readable file";
         return 1;
     }
 

@@ -4,10 +4,9 @@
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
 
-
-#include "kfilemetadata_debug.h"
 #include "plaintextextractor.h"
 #include "detecttextcodec_p.h"
+#include <Sonic/Logging/Log>
 
 #include <QFile>
 
@@ -67,7 +66,7 @@ void PlainTextExtractor::extract(ExtractionResult* result)
 
     QString text = codec.decode(chunkData);
     if (codec.hasError()) {
-        qCDebug(KFILEMETADATA_LOG) << "Invalid" << codec.name() << "encoding. Ignoring" << result->inputUrl();
+        sonicDebug() << "Invalid" << codec.name() << "encoding. Ignoring" << result->inputUrl();
         return;
     }
 
@@ -89,14 +88,14 @@ void PlainTextExtractor::extract(ExtractionResult* result)
         return QStringLiteral("\n");
     }(text);
 
-    qCDebug(KFILEMETADATA_LOG) << "Extracting" << codec.name() << eol << "plain text from" << result->inputUrl();
+    sonicDebug() << "Extracting" << codec.name() << eol << "plain text from" << result->inputUrl();
 
     // Read and decode the remainder
     while (!file.atEnd()) {
         const auto size = static_cast<int32_t>(file.read(chunk.data(), chunkSize));
         if (size < 0) {
             // may happen when the file is truncated during read
-            qCWarning(KFILEMETADATA_LOG) << "Error reading" << result->inputUrl();
+            sonicWarning() << "Error reading" << result->inputUrl();
             break;
         } else if (size == 0) {
             break;
@@ -104,7 +103,7 @@ void PlainTextExtractor::extract(ExtractionResult* result)
 
         text += codec.decode({chunk.data(), size});
         if (codec.hasError()) {
-            qCDebug(KFILEMETADATA_LOG) << "Invalid encoding. Ignoring" << result->inputUrl();
+            sonicDebug() << "Invalid encoding. Ignoring" << result->inputUrl();
             return;
         }
     }

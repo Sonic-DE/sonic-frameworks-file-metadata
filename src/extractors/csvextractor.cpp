@@ -4,11 +4,10 @@
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
 
-
-#include "csvdecoder_p.h"
 #include "csvextractor.h"
+#include "csvdecoder_p.h"
 #include "detecttextcodec_p.h"
-#include "kfilemetadata_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QFile>
 
@@ -68,7 +67,7 @@ void CsvExtractor::extract(ExtractionResult* result)
 
     QString text = codec.decode(chunkData);
     if (codec.hasError()) {
-        qCDebug(KFILEMETADATA_LOG) << "Invalid" << codec.name() << "encoding. Ignoring" << result->inputUrl();
+        sonicDebug() << "Invalid" << codec.name() << "encoding. Ignoring" << result->inputUrl();
         return;
     }
 
@@ -78,7 +77,7 @@ void CsvExtractor::extract(ExtractionResult* result)
     }
 
     const auto csvStyle = Helper::detectCsvStyle(text);
-    qCDebug(KFILEMETADATA_LOG) << "Extracting" << codec.name() << "CSV data from" << result->inputUrl();
+    sonicDebug() << "Extracting" << codec.name() << "CSV data from" << result->inputUrl();
 
     qsizetype rowCount{0};
     while (!file.atEnd()) {
@@ -102,7 +101,7 @@ void CsvExtractor::extract(ExtractionResult* result)
         const auto size = static_cast<int32_t>(file.read(chunk.data(), chunkSize));
         if (size < 0) {
             // may happen when the file is truncated during read
-            qCWarning(KFILEMETADATA_LOG) << "Error reading" << result->inputUrl();
+            sonicWarning() << "Error reading" << result->inputUrl();
             break;
         } else if (size == 0) {
             break;
@@ -111,7 +110,7 @@ void CsvExtractor::extract(ExtractionResult* result)
         text += codec({chunk.data(), size});
 
         if (codec.hasError()) {
-            qCDebug(KFILEMETADATA_LOG) << "Invalid encoding. Ignoring" << result->inputUrl();
+            sonicDebug() << "Invalid encoding. Ignoring" << result->inputUrl();
             return;
         }
     }

@@ -8,7 +8,7 @@
 
 #include <QObject>
 #include <QTest>
-#include <QDebug>
+#include <Sonic/Logging/Log>
 
 #include "extractorcollection.h"
 
@@ -84,8 +84,8 @@ private Q_SLOTS:
         for (auto extractor : allExtractors) {
             auto exProperties = extractor->extractorProperties();
             if (exProperties.isEmpty()) {
-                qWarning() << "Extractor has no property data, please add it! - (Extractor mimetypes:"
-                           << extractor->mimetypes().join(QStringLiteral(", ")) << ')';
+                sonicWarning() << "Extractor has no property data, please add it! - (Extractor mimetypes:"
+                               << extractor->mimetypes().join(QStringLiteral(", ")) << ')';
                 continue;
             }
 
@@ -114,17 +114,17 @@ private Q_SLOTS:
                 }
 
                 if (!diff.isEmpty()) {
-                    qWarning() << exProperties[QStringLiteral("Name")].toString()
-                               << exProperties[QStringLiteral("Id")].toString()
-                               << "has extraneous properties for these mimetypes:" << diff.values().join(QStringLiteral(", "));
+                    sonicWarning() << exProperties[QStringLiteral("Name")].toString()
+                                   << exProperties[QStringLiteral("Id")].toString()
+                                   << "has extraneous properties for these mimetypes:" << diff.values().join(QStringLiteral(", "));
                 }
             }
 
             diff = supportedMimetypes - propMimetypes;
             if (!diff.isEmpty()) {
-                qWarning() << exProperties[QStringLiteral("Name")].toString()
-                           << exProperties[QStringLiteral("Id")].toString()
-                           << "has no properties for these mimetypes:" << diff.values().join(QStringLiteral(", "));
+                sonicWarning() << exProperties[QStringLiteral("Name")].toString()
+                               << exProperties[QStringLiteral("Id")].toString()
+                               << "has no properties for these mimetypes:" << diff.values().join(QStringLiteral(", "));
             }
         }
     }

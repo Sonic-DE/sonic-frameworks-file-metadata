@@ -4,10 +4,9 @@
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
 
-
 #include "xmlextractor.h"
-#include "kfilemetadata_debug.h"
 #include "dublincoreextractor.h"
+#include <Sonic/Logging/Log>
 
 #include <QDomDocument>
 #include <QFile>
@@ -40,7 +39,7 @@ void extractSvgText(KFileMetaData::ExtractionResult* result, const QDomElement &
                 elements.append(child);
             }
         } else if (element.localName() == QLatin1String("text")) {
-            qCDebug(KFILEMETADATA_LOG) << element.text();
+            sonicDebug() << element.text();
             result->append(element.text());
         }
     }
@@ -75,7 +74,7 @@ void XmlExtractor::extract(ExtractionResult* result)
 
     QFile file(result->inputUrl());
     if (!file.open(QIODevice::ReadOnly)) {
-        qCWarning(KFILEMETADATA_LOG) << "Document is not a valid file";
+        sonicWarning() << "Document is not a valid file";
         return;
     }
 
@@ -92,7 +91,7 @@ void XmlExtractor::extract(ExtractionResult* result)
         if (result->inputMimetype() == QLatin1String("image/svg+xml-compressed")) {
             gzReader.reset(new KCompressionDevice(&file, false, KCompressionDevice::CompressionType::GZip));
             if (!gzReader->open(QIODevice::ReadOnly)) {
-                qCDebug(KFILEMETADATA_LOG) << "Failed to open" << result->inputUrl() << "-" << gzReader->errorString();
+                sonicDebug() << "Failed to open" << result->inputUrl() << "-" << gzReader->errorString();
                 return;
             }
             ioDevice = gzReader.get();

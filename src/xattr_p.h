@@ -11,7 +11,7 @@
 #include <QByteArray>
 #include <QFile>
 #include <QString>
-#include <QDebug>
+#include <Sonic/Logging/Log>
 
 #if defined(Q_OS_LINUX) || defined(__GLIBC__)
 #include <sys/types.h>
@@ -310,7 +310,7 @@ inline ssize_t k_getxattr(const QString& path, const QString& name, QString* val
     if (hFile == INVALID_HANDLE_VALUE) {
         DWORD error = ::GetLastError();
         std::string message = std::system_category().message(error);
-        qWarning() << "failed to open ADS:" << message << fullADSName;
+        sonicWarning() << "failed to open ADS:" << message << fullADSName;
         return -1;
     }
 
@@ -332,7 +332,7 @@ inline ssize_t k_getxattr(const QString& path, const QString& name, QString* val
     if (!ret) {
         DWORD error = ::GetLastError();
         std::string message = std::system_category().message(error);
-        qWarning() << "failed to open ADS:" << message << fullADSName;
+        sonicWarning() << "failed to open ADS:" << message << fullADSName;
         return -1;
     }
 
@@ -362,7 +362,7 @@ inline int k_setxattr(const QString& path, const QString& name, const QString& v
     if (hFile == INVALID_HANDLE_VALUE) {
         DWORD error = ::GetLastError();
         std::string message = std::system_category().message(error);
-        qWarning() << "failed to open file to write to ADS:" << message << error << fullADSName;
+        sonicWarning() << "failed to open file to write to ADS:" << message << error << fullADSName;
         return -1; // unknown error
     }
 
@@ -372,7 +372,7 @@ inline int k_setxattr(const QString& path, const QString& name, const QString& v
     if(!::WriteFile(hFile, v.constData(), v.size(), &count, NULL)) {
         DWORD error = ::GetLastError();
         std::string message = std::system_category().message(error);
-        qWarning() << "failed to write to ADS:" << message << error << fullADSName;
+        sonicWarning() << "failed to write to ADS:" << message << error << fullADSName;
 
         CloseHandle(hFile);
         return -1; // unknown error
@@ -433,7 +433,7 @@ KFileMetaData::UserMetaData::Attributes k_queryAttributes(const QString& path,
     if (hFile == INVALID_HANDLE_VALUE) {
         DWORD error = ::GetLastError();
         std::string message = std::system_category().message(error);
-        qWarning() << "failed CreateFile:" << message << path << error;
+        sonicWarning() << "failed CreateFile:" << message << path << error;
         return UserMetaData::Attribute::None;
     }
 
@@ -454,7 +454,7 @@ KFileMetaData::UserMetaData::Attributes k_queryAttributes(const QString& path,
         DWORD error = ::GetLastError();
         if (error != ERROR_HANDLE_EOF) {
             std::string message = std::system_category().message(error);
-            qWarning() << "failed GetFileInformationByHandleEx:" << message << path << hFile;
+            sonicWarning() << "failed GetFileInformationByHandleEx:" << message << path << hFile;
         }
     }
     delete[] fi;

@@ -6,7 +6,7 @@
 */
 
 #include "officeextractor.h"
-#include "kfilemetadata_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QRegularExpression>
 #include <QStandardPaths>
@@ -32,7 +32,7 @@ void OfficeExtractor::findExe(const QString& mimeType, const QString& name, QStr
     if (!fullPath.isEmpty()) {
         m_available_mime_types << mimeType;
     } else {
-        qCDebug(KFILEMETADATA_LOG) << "Could not find executable in PATH:" << name;
+        sonicDebug() << "Could not find executable in PATH:" << name;
     }
 }
 

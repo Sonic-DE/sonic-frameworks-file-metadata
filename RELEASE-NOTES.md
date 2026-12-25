@@ -5,6 +5,7 @@ Sonic Frameworks File Metadata lets SonicDE read details from your files, such a
 ## Unreleased
 
 - Star ratings and the sender of saved e-mails are now stored on your files under the freedesktop.org names that other desktops use. Ratings and senders you saved before keep showing, and move to the new names the next time they change.
+- Messages from reading and writing file details, and from the file details tool, are logged the way the rest of SonicDE logs them.
 
 ## 6.31.0 (2026-10-20)
 

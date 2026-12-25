@@ -5,9 +5,10 @@
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
 
-#include "indexerextractortestsconfig.h"
 #include "writers/taglibwriter.h"
+#include "indexerextractortestsconfig.h"
 #include "writedata.h"
+#include <Sonic/Logging/Log>
 
 #include <KFileMetaData/ExtractorCollection>
 #include <KFileMetaData/Extractor>
@@ -76,7 +77,7 @@ void extractResult(const QString &mimeType, KFileMetaData::ExtractionResult &res
         QFAIL("This mime type is not supported by the extractor. Likely a newer KDE Frameworks version is required.");
     }
     if (extractorList.size() > 1) {
-        qWarning() << "Multiple extractors are available.";
+        sonicWarning() << "Multiple extractors are available.";
     }
     KFileMetaData::Extractor* ex = extractorList.first();
     ex->extract(&result);

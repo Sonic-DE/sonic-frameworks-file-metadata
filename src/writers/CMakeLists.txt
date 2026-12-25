@@ -10,6 +10,7 @@ if(Taglib_FOUND)
     target_link_libraries( kfilemetadata_taglibwriter
         KF6::FileMetaData
         Taglib::Taglib
+        Sonic::Logging
     )
 
     set_target_properties(kfilemetadata_taglibwriter PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/kf6/kfilemetadata/writers")

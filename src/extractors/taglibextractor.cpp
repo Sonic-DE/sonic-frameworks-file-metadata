@@ -7,7 +7,7 @@
 
 #include "taglibextractor.h"
 #include "embeddedimagedata.h"
-#include "kfilemetadata_debug.h"
+#include <Sonic/Logging/Log>
 
 // Taglib includes
 #include <taglib.h>
@@ -563,7 +563,7 @@ void TagLibExtractor::extract(ExtractionResult* result)
     TagLib::FileStream stream(fileUrl.toUtf8().constData(), true);
 #endif
     if (!stream.isOpen()) {
-        qCWarning(KFILEMETADATA_LOG) << "Unable to open file readonly: " << fileUrl;
+        sonicWarning() << "Unable to open file readonly: " << fileUrl;
         return;
     }
 

@@ -1,11 +1,5 @@
-ecm_qt_declare_logging_category(debug_SRCS
-    HEADER kfilemetadata_debug.h
-    IDENTIFIER KFILEMETADATA_LOG
-    CATEGORY_NAME kf.filemetadata
-    OLD_CATEGORY_NAMES kf5.kfilemetadata
-    DESCRIPTION "KFileMetaData"
-    EXPORT KFILEMETADATA
-)
+# The library and each plugin compile this once: their Sonic Logging component.
+set(debug_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/kfilemetadata_logging.cpp)
 
 add_library(KF6FileMetaData)
 add_library(KF6::FileMetaData ALIAS KF6FileMetaData)
@@ -43,6 +37,7 @@ target_link_libraries(KF6FileMetaData
   PRIVATE
     KF6::I18n
     KF6::CoreAddons
+    Sonic::Logging
 )
 
 ecm_generate_export_header(KF6FileMetaData
@@ -121,9 +116,3 @@ ecm_installed_library_check_version_preprocessor_macros(KF6FileMetaData
 add_subdirectory(extractors)
 
 add_subdirectory(writers)
-
-ecm_qt_install_logging_categories(
-    EXPORT KFILEMETADATA
-    FILE kfilemetadata.categories
-    DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR}
-)

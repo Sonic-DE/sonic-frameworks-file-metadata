@@ -8,7 +8,7 @@
 #include "externalwriter.h"
 #include "properties.h"
 #include "propertyinfo.h"
-#include "kfilemetadata_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QDir>
 #include <QProcess>
@@ -46,13 +46,13 @@ ExternalWriter::ExternalWriter(const QString& pluginPath)
 
     QFile manifest(pluginDir.filePath(QStringLiteral("manifest.json")));
     if (!manifest.open(QIODevice::ReadOnly)) {
-        qCDebug(KFILEMETADATA_LOG) << "Path does not seem to contain a valid plugin";
+        sonicDebug() << "Path does not seem to contain a valid plugin";
         return;
     }
 
     QJsonDocument manifestDoc = QJsonDocument::fromJson(manifest.readAll());
     if (!manifestDoc.isObject()) {
-        qCDebug(KFILEMETADATA_LOG) << "Manifest does not seem to be a valid JSON Object";
+        sonicDebug() << "Manifest does not seem to be a valid JSON Object";
         return;
     }
 
@@ -105,8 +105,8 @@ void ExternalWriter::write(const WriteData& data)
     errorOutput = writerProcess.readAllStandardError();
 
     if (writerProcess.exitStatus()) {
-        qCDebug(KFILEMETADATA_LOG) << "Something went wrong while trying to write data";
-        qCDebug(KFILEMETADATA_LOG) << errorOutput;
+        sonicDebug() << "Something went wrong while trying to write data";
+        sonicDebug() << errorOutput;
         return;
     }
 
@@ -119,8 +119,8 @@ void ExternalWriter::write(const WriteData& data)
     QJsonObject outputRootObject = writerExitData.object();
 
     if (outputRootObject[QStringLiteral("status")].toString() != QStringLiteral("OK")) {
-        qCDebug(KFILEMETADATA_LOG) << outputRootObject[QStringLiteral("error")].toString();
-        qCDebug(KFILEMETADATA_LOG) << errorOutput;
+        sonicDebug() << outputRootObject[QStringLiteral("error")].toString();
+        sonicDebug() << errorOutput;
     }
 
 }

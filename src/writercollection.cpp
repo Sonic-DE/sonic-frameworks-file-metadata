@@ -7,11 +7,11 @@
 */
 
 #include "writercollection.h"
+#include "config-kfilemetadata.h"
+#include "externalwriter.h"
 #include "writer_p.h"
 #include "writerplugin.h"
-#include "externalwriter.h"
-#include "kfilemetadata_debug.h"
-#include "config-kfilemetadata.h"
+#include <Sonic/Logging/Log>
 
 #include <KPluginMetaData>
 #include <QCoreApplication>
@@ -54,11 +54,11 @@ void WriterCollectionPrivate::findWriters()
 
                 m_allWriters.push_back(std::move(writer));
             } else {
-                qCDebug(KFILEMETADATA_LOG) << "Plugin could not be converted to a WriterPlugin";
-                qCDebug(KFILEMETADATA_LOG) << metaData.fileName();
+                sonicDebug() << "Plugin could not be converted to a WriterPlugin";
+                sonicDebug() << metaData.fileName();
             }
         } else {
-            qCDebug(KFILEMETADATA_LOG) << "Plugin could not create instance" << metaData.fileName();
+            sonicDebug() << "Plugin could not create instance" << metaData.fileName();
         }
     }
 
@@ -111,7 +111,7 @@ QList<Writer*> WriterCollection::fetchWriters(const QString& mimetype) const
         }
         QList<Writer*> plugins = d->m_writers.values(ancestor);
         if (!plugins.isEmpty()) {
-            qCDebug(KFILEMETADATA_LOG) << "Using inherited mimetype" << ancestor <<  "for" << mimetype;
+            sonicDebug() << "Using inherited mimetype" << ancestor << "for" << mimetype;
             return plugins;
         }
     }

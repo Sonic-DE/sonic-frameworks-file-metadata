@@ -9,7 +9,6 @@
 
 #include <QObject>
 #include <QTest>
-#include <QDebug>
 
 #include "writercollection.h"
 

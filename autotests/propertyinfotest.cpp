@@ -10,6 +10,8 @@
 
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
 using namespace KFileMetaData;
 
 //QTEST_GUILESS_MAIN(PropertyInfoTest)
@@ -65,7 +67,7 @@ void PropertyInfoTest::testFormatAsDisplayString() {
     QFETCH(bool, maybeLocalized);
 
     if (m_useLocalization && maybeLocalized) {
-        qDebug() << "Expected:" << expected << ", formatted/localized:" << propertyInfo.formatAsDisplayString(value);
+        sonicDebug() << "Expected:" << expected << ", formatted/localized:" << propertyInfo.formatAsDisplayString(value);
         if (expected != propertyInfo.formatAsDisplayString(value)) {
             QEXPECT_FAIL("", "Expected value not localized", Continue);
         }

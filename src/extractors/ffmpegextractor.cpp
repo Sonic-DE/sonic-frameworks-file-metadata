@@ -11,7 +11,7 @@
 
 #include "ffmpegextractor.h"
 #include "embeddedimagedata.h"
-#include "kfilemetadata_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QRegularExpression>
 
@@ -40,18 +40,18 @@ extractCover(const AVStream* stream)
     if (const auto e = av_dict_get(stream->metadata, "filename", nullptr, 0)) {
         const std::string_view value{e->value};
         if (!(value.starts_with("cover") || value.starts_with("small_cover"))) {
-            qCDebug(KFILEMETADATA_LOG) << "Ignore attached" << value;
+            sonicDebug() << "Ignore attached" << value;
             return {};
         }
         if (!(value.ends_with(".png") || value.ends_with(".jpg") || value.ends_with(".jpeg"))) {
-            qCDebug(KFILEMETADATA_LOG) << "Ignore attached" << value;
+            sonicDebug() << "Ignore attached" << value;
             return {};
         }
     }
     if (const auto e = av_dict_get(stream->metadata, "mimetype", nullptr, 0)) {
         const std::string_view value{e->value};
         if (!value.starts_with("image/")) {
-            qCDebug(KFILEMETADATA_LOG) << "Ignore attached file with type" << value;
+            sonicDebug() << "Ignore attached file with type" << value;
             return {};
         }
     }
@@ -98,13 +98,13 @@ void FFmpegExtractor::extract(ExtractionResult* result)
 
     fmt_ctx = avformat_alloc_context();
     if (!fmt_ctx) {
-        qCWarning(KFILEMETADATA_LOG) << "Failed to allocate format context";
+        sonicWarning() << "Failed to allocate format context";
         return;
     }
 
     QByteArray arr = result->inputUrl().toUtf8();
     if (int ret = avformat_open_input(&fmt_ctx, arr.data(), nullptr, nullptr)) {
-        qCWarning(KFILEMETADATA_LOG) << "avformat_open_input error: " << ret;
+        sonicWarning() << "avformat_open_input error: " << ret;
         // The AVFormatContext will be freed on failure, no need to release it explicitly
         return;
     }
@@ -115,7 +115,7 @@ void FFmpegExtractor::extract(ExtractionResult* result)
 
     int ret = avformat_find_stream_info(fmt_ctx, nullptr);
     if (ret < 0) {
-        qCWarning(KFILEMETADATA_LOG) << "avform_find_stream_info error: " << ret;
+        sonicWarning() << "avform_find_stream_info error: " << ret;
         return;
     }
 

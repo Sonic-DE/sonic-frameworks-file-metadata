@@ -6,8 +6,9 @@
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
 
-#include "simpleextractionresult.h"
 #include "propertyinfo.h"
+#include "simpleextractionresult.h"
+#include <Sonic/Logging/Log>
 //TODO: use QTESTFINDDATA and remove this
 #include "indexerextractortestsconfig.h"
 #include "extractors/taglibextractor.h"
@@ -643,14 +644,14 @@ void  TagLibExtractorTest::testNoMetadata()
         const auto propNames =  propertyEnumNames(excessKeys.values()).join(QLatin1String(", "));
         if (failMessage.isEmpty()) {
             const auto message = QStringLiteral("Excess properties: %1").arg(propNames);
-            qWarning() << message;
+            sonicWarning() << message;
         } else {
             QEXPECT_FAIL("", qPrintable(QStringLiteral("%1: %2").arg(failMessage).arg(propNames)), Continue);
         }
     } else if (!missingKeys.isEmpty()) {
         const auto message = QStringLiteral("Missing properties: %1")
                 .arg(propertyEnumNames(missingKeys.values()).join(QLatin1String(", ")));
-        qWarning() << message;
+        sonicWarning() << message;
     }
     QCOMPARE(resultKeys, expectedKeys);
     if (!failMessage.isEmpty()) {

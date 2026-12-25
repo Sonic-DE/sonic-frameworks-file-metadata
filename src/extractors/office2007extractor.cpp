@@ -4,9 +4,8 @@
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
 
-
-#include "kfilemetadata_debug.h"
 #include "office2007extractor.h"
+#include <Sonic/Logging/Log>
 
 #include "dublincoreextractor.h"
 #include <memory>
@@ -58,13 +57,13 @@ void Office2007Extractor::extract(ExtractionResult* result)
 {
     KZip zip(result->inputUrl());
     if (!zip.open(QIODevice::ReadOnly)) {
-        qCWarning(KFILEMETADATA_LOG) << "Failed to open" << zip.fileName() << "-" << zip.errorString();
+        sonicWarning() << "Failed to open" << zip.fileName() << "-" << zip.errorString();
         return;
     }
 
     const KArchiveDirectory* rootDir = zip.directory();
     if (!rootDir) {
-        qCWarning(KFILEMETADATA_LOG) << "Invalid document structure (main directory is missing)";
+        sonicWarning() << "Invalid document structure (main directory is missing)";
         return;
     }
 
@@ -74,7 +73,7 @@ void Office2007Extractor::extract(ExtractionResult* result)
     const QDomElement relationsElem = [rootDir]() {
         const KArchiveFile *baseRels = rootDir->file(QStringLiteral("_rels/.rels"));
         if (!baseRels) {
-            qCWarning(KFILEMETADATA_LOG) << "Invalid document structure - missing package relationship";
+            sonicWarning() << "Invalid document structure - missing package relationship";
             return QDomElement{};
         }
 
@@ -83,7 +82,7 @@ void Office2007Extractor::extract(ExtractionResult* result)
 
         auto relations = relationsDoc.firstChildElement(QStringLiteral("Relationships"));
         if (relations.isNull()) {
-            qCWarning(KFILEMETADATA_LOG) << "Invalid document structure - invalid package relationships";
+            sonicWarning() << "Invalid document structure - invalid package relationships";
         }
         return relations;
     }();
@@ -172,7 +171,7 @@ void Office2007Extractor::extract(ExtractionResult* result)
         }
 
         if (!wordEntry->isDirectory()) {
-            qCWarning(KFILEMETADATA_LOG) << "Invalid document structure (word is not a directory)";
+            sonicWarning() << "Invalid document structure (word is not a directory)";
             return;
         }
 
@@ -198,7 +197,7 @@ void Office2007Extractor::extract(ExtractionResult* result)
         }
 
         if (!xlEntry->isDirectory()) {
-            qCWarning(KFILEMETADATA_LOG) << "Invalid document structure (xl is not a directory)";
+            sonicWarning() << "Invalid document structure (xl is not a directory)";
             return;
         }
 
@@ -222,7 +221,7 @@ void Office2007Extractor::extract(ExtractionResult* result)
         }
 
         if (!pptEntry->isDirectory()) {
-            qCWarning(KFILEMETADATA_LOG) << "Invalid document structure (ppt is not a directory)";
+            sonicWarning() << "Invalid document structure (ppt is not a directory)";
             return;
         }
 

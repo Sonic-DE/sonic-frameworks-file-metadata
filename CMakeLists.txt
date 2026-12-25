@@ -20,7 +20,6 @@ include(ECMAddTests)
 include(ECMGenerateExportHeader)
 include(ECMSetupVersion)
 include(ECMGenerateHeaders)
-include(ECMQtDeclareLoggingCategory)
 include(ECMDeprecationSettings)
 include(ECMGenerateQDoc)
 include(ECMInstalledLibraryCheck)
@@ -47,6 +46,8 @@ set_package_properties(Qt6Gui PROPERTIES DESCRIPTION "Qt6: Gui component"
                        PURPOSE "Qt6::Gui is needed for several extractors")
 
 find_package(Qt6 ${REQUIRED_QT_VERSION} REQUIRED NO_MODULE COMPONENTS Xml)
+
+find_package(SonicLogging ${KF_VERSION} CONFIG REQUIRED)
 
 find_package(KF6 ${KF_DEP_VERSION} COMPONENTS Archive)
 set_package_properties(KF6Archive PROPERTIES DESCRIPTION "KDE Frameworks: Archive Framework"

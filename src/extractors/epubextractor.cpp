@@ -5,10 +5,9 @@
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
 
-
-#include "datetimeparser_p.h"
 #include "epubextractor.h"
-#include "kfilemetadata_debug.h"
+#include "datetimeparser_p.h"
+#include <Sonic/Logging/Log>
 
 #include <epub.h>
 
@@ -64,7 +63,7 @@ void EPubExtractor::extract(ExtractionResult* result)
     // open epub, return on exit, file will be closed again at end of function
     auto ePubDoc = epub_open(result->inputUrl().toUtf8().constData(), 1);
     if (!ePubDoc) {
-        qCWarning(KFILEMETADATA_LOG) << "Invalid document";
+        sonicWarning() << "Invalid document";
         return;
     }
 

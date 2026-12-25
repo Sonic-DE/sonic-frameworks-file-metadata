@@ -4,6 +4,9 @@ else()
     set(_lib_type STATIC)
 endif()
 
+# Every extractor compiles ${debug_SRCS}, the library's Sonic Logging component.
+link_libraries(Sonic::Logging)
+
 if(TARGET Poppler::Qt6)
     add_library(kfilemetadata_popplerextractor ${_lib_type} popplerextractor.cpp ${debug_SRCS})
 
@@ -56,7 +59,7 @@ endif()
 if(AVCODEC_FOUND AND AVFORMAT_FOUND AND AVUTIL_FOUND)
     add_library(kfilemetadata_ffmpegextractor ${_lib_type}
         ffmpegextractor.cpp
-        ../kfilemetadata_debug.cpp
+        ${debug_SRCS}
     )
     target_include_directories(kfilemetadata_ffmpegextractor SYSTEM PRIVATE ${AVCODEC_INCLUDE_DIRS} ${AVFORMAT_INCLUDE_DIRS} ${AVUTIL_INCLUDE_DIRS})
     target_link_libraries(kfilemetadata_ffmpegextractor
@@ -77,7 +80,7 @@ endif()
 if(EPUB_FOUND)
     add_library(kfilemetadata_epubextractor ${_lib_type}
         epubextractor.cpp
-        ../kfilemetadata_debug.cpp
+        ${debug_SRCS}
     )
     target_include_directories(kfilemetadata_epubextractor SYSTEM PRIVATE ${EPUB_INCLUDE_DIR})
     target_link_libraries(kfilemetadata_epubextractor
@@ -97,7 +100,7 @@ endif()
 #
 add_library(kfilemetadata_plaintextextractor ${_lib_type}
     plaintextextractor.cpp
-    ../kfilemetadata_debug.cpp
+    ${debug_SRCS}
 )
 
 target_link_libraries( kfilemetadata_plaintextextractor
@@ -147,7 +150,7 @@ set_package_properties(KF6Archive PROPERTIES PURPOSE "- Required for extracting 
 add_library(kfilemetadata_xmlextractor ${_lib_type}
    dublincoreextractor.cpp
    xmlextractor.cpp
-   ../kfilemetadata_debug.cpp
+   ${debug_SRCS}
 )
 target_link_libraries( kfilemetadata_xmlextractor
     KF6::FileMetaData
@@ -170,7 +173,7 @@ install(
 #
 add_library(kfilemetadata_postscriptdscextractor ${_lib_type}
    postscriptdscextractor.cpp
-   ../kfilemetadata_debug.cpp
+   ${debug_SRCS}
 )
 target_link_libraries( kfilemetadata_postscriptdscextractor
     KF6::FileMetaData

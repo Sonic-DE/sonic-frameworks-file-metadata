@@ -6,7 +6,7 @@
 
 
 #include "postscriptdscextractor.h"
-#include "kfilemetadata_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QFile>
 #include <QLibraryInfo>
@@ -37,7 +37,7 @@ void DscExtractor::extract(ExtractionResult* result)
 {
     QFile file(result->inputUrl());
     if (!file.open(QIODevice::ReadOnly)) {
-        qCWarning(KFILEMETADATA_LOG) << "Document is not a valid file";
+        sonicWarning() << "Document is not a valid file";
         return;
     }
 

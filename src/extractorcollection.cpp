@@ -6,10 +6,10 @@
 */
 
 #include "extractorcollection.h"
-#include "extractor_p.h"
-#include "externalextractor.h"
-#include "kfilemetadata_debug.h"
 #include "config-kfilemetadata.h"
+#include "externalextractor.h"
+#include "extractor_p.h"
+#include <Sonic/Logging/Log>
 
 #include <KPluginMetaData>
 #include <QCoreApplication>
@@ -62,16 +62,16 @@ void ExtractorCollectionPrivate::findExtractors()
         if (!plugin.rawData().isEmpty()) {
             const auto metadataMap = plugin.rawData().toVariantMap();
             if (!metadataMap.contains(QLatin1String("Name"))) {
-                qCWarning(KFILEMETADATA_LOG) << "Found plugin with invalid metadata (missing Name):" << extractor.d->m_pluginPath;
+                sonicWarning() << "Found plugin with invalid metadata (missing Name):" << extractor.d->m_pluginPath;
             } else if (!metadataMap.contains(QLatin1String("MimeTypes"))) {
-                qCWarning(KFILEMETADATA_LOG) << "Found plugin with invalid metadata (missing MimeTypes):" << extractor.d->m_pluginPath;
+                sonicWarning() << "Found plugin with invalid metadata (missing MimeTypes):" << extractor.d->m_pluginPath;
             } else {
-                qCDebug(KFILEMETADATA_LOG) << "Found plugin with metadata:" << extractor.d->m_pluginPath;
+                sonicDebug() << "Found plugin with metadata:" << extractor.d->m_pluginPath;
                 extractor.setMetaData(metadataMap);
                 m_allExtractors.push_back(std::move(extractor));
             }
         } else {
-            qCWarning(KFILEMETADATA_LOG) << "Found plugin without metadata (deprecated):" << extractor.d->m_pluginPath;
+            sonicWarning() << "Found plugin without metadata (deprecated):" << extractor.d->m_pluginPath;
             if (extractor.d->initPlugin() && !extractor.mimetypes().isEmpty()) {
                 m_allExtractors.push_back(std::move(extractor));
             }
@@ -80,16 +80,16 @@ void ExtractorCollectionPrivate::findExtractors()
 
     QStringList externalPlugins;
     const QDir externalPluginDir(QStringLiteral(LIBEXEC_INSTALL_DIR "/kfilemetadata/externalextractors"));
-    qCDebug(KFILEMETADATA_LOG) << "Searching for external extractors:" << externalPluginDir.path();
+    sonicDebug() << "Searching for external extractors:" << externalPluginDir.path();
     // For external plugins, we look into the directories
     const QStringList externalPluginEntryList = externalPluginDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
     for (const QString &externalPlugin : externalPluginEntryList) {
         if (externalPlugins.contains(externalPlugin)) {
-            qCDebug(KFILEMETADATA_LOG) << "Skipping duplicate - " << externalPluginDir.path() << ":" << externalPlugin;
+            sonicDebug() << "Skipping duplicate - " << externalPluginDir.path() << ":" << externalPlugin;
             continue;
         }
 
-        qCDebug(KFILEMETADATA_LOG) << "Adding plugin - " << externalPluginDir.path() << ":" << externalPlugin;
+        sonicDebug() << "Adding plugin - " << externalPluginDir.path() << ":" << externalPlugin;
         externalPlugins << externalPlugin;
 
         Extractor extractor;
@@ -108,7 +108,7 @@ void ExtractorCollectionPrivate::findExtractors()
         if (!pluginProperties.isEmpty()) {
             auto mimetypeProperties = pluginProperties[QLatin1String("MimeTypes")];
             if (mimetypeProperties.metaType() != QMetaType(QMetaType::QVariantMap)) {
-                qCWarning(KFILEMETADATA_LOG) << "Invalid MimeTypes property in" << pluginProperties;
+                sonicWarning() << "Invalid MimeTypes property in" << pluginProperties;
             } else {
                 const auto mimetypes = mimetypeProperties.toMap();
                 for (const auto [mimetype, v] : mimetypes.asKeyValueRange()) {
@@ -129,11 +129,11 @@ QList<Extractor*> ExtractorCollectionPrivate::getExtractors(const QString& mimet
     QList<Extractor*> extractors = m_mimeExtractors.values(mimetype);
 
     if (extractors.isEmpty()) {
-        qCDebug(KFILEMETADATA_LOG) << "No extractor for" << mimetype;
+        sonicDebug() << "No extractor for" << mimetype;
         return extractors;
     }
 
-    qCDebug(KFILEMETADATA_LOG) << "Fetching extractors for" << mimetype;
+    sonicDebug() << "Fetching extractors for" << mimetype;
     Extractor* failed = nullptr;
     for (auto ex : extractors) {
         if (!ex->d->initPlugin()) {
@@ -170,7 +170,7 @@ QList<Extractor*> ExtractorCollection::fetchExtractors(const QString& mimetype) 
     for (const auto &alias: aliases) {
         QList<Extractor*> plugins = d->getExtractors(alias);
         if (!plugins.isEmpty()) {
-            qCDebug(KFILEMETADATA_LOG) << "Using deprecated mimetype" << alias <<  "for" << mimetype;
+            sonicDebug() << "Using deprecated mimetype" << alias << "for" << mimetype;
             return plugins;
         }
     }
@@ -184,7 +184,7 @@ QList<Extractor*> ExtractorCollection::fetchExtractors(const QString& mimetype) 
         }
         QList<Extractor*> plugins = d->getExtractors(ancestor);
         if (!plugins.isEmpty()) {
-            qCDebug(KFILEMETADATA_LOG) << "Using inherited mimetype" << ancestor <<  "for" << mimetype;
+            sonicDebug() << "Using inherited mimetype" << ancestor << "for" << mimetype;
             return plugins;
         }
     }

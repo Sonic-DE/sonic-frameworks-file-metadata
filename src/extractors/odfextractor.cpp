@@ -6,10 +6,9 @@
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
 
-
-#include "datetimeparser_p.h"
-#include "kfilemetadata_debug.h"
 #include "odfextractor.h"
+#include "datetimeparser_p.h"
+#include <Sonic/Logging/Log>
 #include <memory>
 
 #include <KZip>
@@ -99,20 +98,20 @@ void OdfExtractor::extract(ExtractionResult* result)
 
     KZip zip(result->inputUrl());
     if (!zip.open(QIODevice::ReadOnly)) {
-        qCWarning(KFILEMETADATA_LOG) << "Failed to open" << zip.fileName() << "-" << zip.errorString();
+        sonicWarning() << "Failed to open" << zip.fileName() << "-" << zip.errorString();
         return;
     }
 
     const KArchiveDirectory* directory = zip.directory();
     if (!directory) {
-        qCWarning(KFILEMETADATA_LOG) << "Invalid document structure (main directory is missing)";
+        sonicWarning() << "Invalid document structure (main directory is missing)";
         return;
     }
 
     // we need a meta xml file in the archive!
     const auto metaXml = directory->file(QStringLiteral("meta.xml"));
     if (!metaXml) {
-        qCWarning(KFILEMETADATA_LOG) << "Invalid document structure (meta.xml is missing)";
+        sonicWarning() << "Invalid document structure (meta.xml is missing)";
         return;
     }
 
@@ -141,7 +140,7 @@ void OdfExtractor::extract(ExtractionResult* result)
     // for content indexing, we need content xml file
     const auto contentXml = directory->file(QStringLiteral("content.xml"));
     if (!contentXml) {
-        qCWarning(KFILEMETADATA_LOG) << "Invalid document structure (content.xml is missing)";
+        sonicWarning() << "Invalid document structure (content.xml is missing)";
         return;
     }
 

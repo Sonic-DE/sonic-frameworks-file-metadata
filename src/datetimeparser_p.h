@@ -5,7 +5,7 @@
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
 
-#include "kfilemetadata_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QDateTime>
 #include <QString>
@@ -42,7 +42,7 @@ inline QDateTime dateTimeFromExifString(QStringView dateString, QStringView subS
             if (auto offset = QDateTime::fromString(offsetString, u"ttt"_s); offset.isValid()) {
                 dateTime.setTimeZone(offset.timeZone());
             } else {
-                qCWarning(KFILEMETADATA_LOG) << "Could not parse timezone from:" << offsetString;
+                sonicWarning() << "Could not parse timezone from:" << offsetString;
             }
         } else if (offsetSecs) {
             dateTime.setTimeZone(QTimeZone(*offsetSecs));
@@ -50,7 +50,7 @@ inline QDateTime dateTimeFromExifString(QStringView dateString, QStringView subS
         return dateTime;
     }
 
-    qCWarning(KFILEMETADATA_LOG) << "Could not parse datetime from:" << dateString << subSecsString << offsetString;
+    sonicWarning() << "Could not parse datetime from:" << dateString << subSecsString << offsetString;
     return {};
 }
 
@@ -93,7 +93,7 @@ inline QDateTime dateTimeFromString(const QString &dateString)
         return dateTime;
     }
 
-    qCWarning(KFILEMETADATA_LOG) << "Could not determine correct datetime format from:" << dateString;
+    sonicWarning() << "Could not determine correct datetime format from:" << dateString;
     return {};
 }
 

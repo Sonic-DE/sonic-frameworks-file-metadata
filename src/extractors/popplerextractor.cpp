@@ -5,15 +5,13 @@
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
 
-
-#include "kfilemetadata_debug.h"
 #include "popplerextractor.h"
+#include <Sonic/Logging/Log>
 
 #include <poppler-qt6.h>
 #include <poppler-version.h>
 
 #include <QScopedPointer>
-#include <QDebug>
 #include <QDateTime>
 
 using namespace KFileMetaData;
@@ -83,7 +81,7 @@ void PopplerExtractor::extract(ExtractionResult* result)
     for (int i = 0; i < pdfDoc->numPages(); i++) {
         std::unique_ptr<Poppler::Page> page(pdfDoc->page(i));
         if (!page) { // broken pdf files do not return a valid page
-            qCWarning(KFILEMETADATA_LOG) << "Could not read page content from" << fileUrl;
+            sonicWarning() << "Could not read page content from" << fileUrl;
             break;
         }
 #if POPPLER_VERSION_MAJOR >= 26

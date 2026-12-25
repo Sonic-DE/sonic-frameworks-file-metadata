@@ -7,9 +7,8 @@
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
 
-
-#include "kfilemetadata_debug.h"
 #include "mobiextractor.h"
+#include <Sonic/Logging/Log>
 
 #include <qmobipocket_version.h>
 #include <qmobipocket/mobipocket.h>
@@ -60,14 +59,14 @@ void MobiExtractor::extract(ExtractionResult* result)
 #else
     QFile file(result->inputUrl());
     if (!file.open(QIODevice::ReadOnly)) {
-        qCDebug(KFILEMETADATA_LOG) << "Invalid file:" << result->inputUrl();
+        sonicDebug() << "Invalid file:" << result->inputUrl();
         return;
     }
     Mobipocket::Document doc(&file);
 #endif
 
     if (!doc.isValid()) {
-        qCDebug(KFILEMETADATA_LOG) << "Invalid file:" << result->inputUrl();
+        sonicDebug() << "Invalid file:" << result->inputUrl();
         return;
     }
 
@@ -107,7 +106,7 @@ void MobiExtractor::extract(ExtractionResult* result)
 #if defined(ENABLE_TEXT_EXTRACTION)
     if (result->inputFlags() & ExtractionResult::Flag::ExtractPlainText) {
         if (doc.hasDRM()) {
-            qCDebug(KFILEMETADATA_LOG) << "Skip DRM protected content:" << result->inputUrl();
+            sonicDebug() << "Skip DRM protected content:" << result->inputUrl();
             return;
         }
 

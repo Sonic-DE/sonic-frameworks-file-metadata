@@ -11,6 +11,7 @@ install(TARGETS dump
 target_link_libraries(dump
     Qt6::Gui
     KF6FileMetaData
+    Sonic::Logging
 )
 
 # Though the dump utility is not a regular test case, running it increases

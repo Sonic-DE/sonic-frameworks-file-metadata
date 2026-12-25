@@ -9,12 +9,9 @@ configure_file(indexerextractortestsconfig.h.in
                ${CMAKE_CURRENT_BINARY_DIR}/indexerextractortestsconfig.h @ONLY)
 
 
-set(KfileMetaDataAutotest_SRCS)
-ecm_qt_declare_logging_category(KfileMetaDataAutotest_SRCS
-    HEADER kfilemetadata_debug.h
-    IDENTIFIER KFILEMETADATA_LOG
-    CATEGORY_NAME kf.filemetadata
-)
+# Tests that log, or compile library sources that do, add this component source once.
+set(KfileMetaDataAutotest_SRCS ../src/kfilemetadata_logging.cpp)
+link_libraries(Sonic::Logging)
 
 
 #
@@ -74,7 +71,7 @@ if(KF6Archive_FOUND)
     ecm_add_test(office2007extractortest.cpp
         ../src/extractors/office2007extractor.cpp
         ../src/extractors/dublincoreextractor.cpp
-        ../src/kfilemetadata_debug.cpp
+        ${KfileMetaDataAutotest_SRCS}
         TEST_NAME "officeextractortest"
         LINK_LIBRARIES Qt6::Test Qt6::Xml KF6::FileMetaData KF6::Archive
     )
@@ -99,7 +96,7 @@ if(EPUB_FOUND)
     ecm_add_test(
         epubextractortest.cpp
 	../src/extractors/epubextractor.cpp
-	../src/kfilemetadata_debug.cpp
+	${KfileMetaDataAutotest_SRCS}
         TEST_NAME "epubextractortest"
         LINK_LIBRARIES Qt6::Test KF6::FileMetaData EPub::EPub
     )
@@ -111,7 +108,7 @@ endif()
 if (QMobipocket6_FOUND)
     ecm_add_test(mobiextractortest.cpp
         ../src/extractors/mobiextractor.cpp
-        ../src/kfilemetadata_debug.cpp
+        ${KfileMetaDataAutotest_SRCS}
         TEST_NAME "mobiextractortest"
         LINK_LIBRARIES Qt6::Test KF6::FileMetaData QMobipocket6
     )
@@ -127,7 +124,7 @@ if(KF6Archive_FOUND)
     ecm_add_test(
         fb2extractortest.cpp
         ../src/extractors/fb2extractor.cpp
-        ../src/kfilemetadata_debug.cpp
+        ${KfileMetaDataAutotest_SRCS}
         TEST_NAME "fb2extractortest"
         LINK_LIBRARIES Qt6::Test KF6::Archive KF6::FileMetaData
     )
@@ -136,7 +133,7 @@ endif()
 #
 # Property Info
 #
-add_executable(propertyinfotest_bin propertyinfotest.cpp)
+add_executable(propertyinfotest_bin propertyinfotest.cpp ${KfileMetaDataAutotest_SRCS})
 target_link_libraries(propertyinfotest_bin
     Qt6::Test
     KF6::FileMetaData
@@ -185,7 +182,7 @@ if(FFMPEG_FOUND)
     ecm_add_test(
         ffmpegextractortest.cpp
         ../src/extractors/ffmpegextractor.cpp
-        ../src/kfilemetadata_debug.cpp
+        ${KfileMetaDataAutotest_SRCS}
         TEST_NAME "ffmpegextractortest"
         LINK_LIBRARIES Qt6::Test KF6::FileMetaData ${AVCODEC_LIBRARIES} ${AVFORMAT_LIBRARIES} ${AVUTIL_LIBRARIES}
     )
@@ -218,7 +215,7 @@ endif()
 #
 # Collection
 #
-ecm_add_test(extractorcollectiontest.cpp
+ecm_add_test(extractorcollectiontest.cpp ${KfileMetaDataAutotest_SRCS}
         TEST_NAME "extractorcollectiontest"
         LINK_LIBRARIES Qt6::Test KF6::FileMetaData
 )
@@ -237,7 +234,7 @@ ecm_add_test(
     xmlextractortest.cpp
     ../src/extractors/xmlextractor.cpp
     ../src/extractors/dublincoreextractor.cpp
-    ../src/kfilemetadata_debug.cpp
+    ${KfileMetaDataAutotest_SRCS}
     TEST_NAME "xmlextractortest"
     LINK_LIBRARIES Qt6::Test Qt6::Xml KF6::FileMetaData
 )
@@ -252,7 +249,7 @@ endif()
 ecm_add_test(
     postscriptdscextractortest.cpp
     ../src/extractors/postscriptdscextractor.cpp
-    ../src/kfilemetadata_debug.cpp
+    ${KfileMetaDataAutotest_SRCS}
     TEST_NAME "postscriptdscextractortest"
     LINK_LIBRARIES Qt6::Test KF6::FileMetaData
 )

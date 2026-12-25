@@ -7,7 +7,7 @@
 
 #include "taglibwriter.h"
 #include "embeddedimagedata.h"
-#include "kfilemetadata_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <array>
 
@@ -515,7 +515,7 @@ void TagLibWriter::write(const WriteData& data)
     TagLib::FileStream stream(fileUrl.toUtf8().constData(), false);
 #endif
     if (!stream.isOpen() || stream.readOnly()) {
-        qCWarning(KFILEMETADATA_LOG) << "Unable to open file in write mode: " << fileUrl;
+        sonicWarning() << "Unable to open file in write mode: " << fileUrl;
         return;
     }
 
